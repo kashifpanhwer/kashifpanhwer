@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Website Preview | Free Professional Web Hosting</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-canvas: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --border-color: #E2E8F0;
+            --primary: #2563EB;
+            --primary-hover: #1D4ED8;
+            --primary-light: #EFF6FF;
+            --success: #059669;
+            --success-bg: #ECFDF5;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-canvas);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Top Header Bar */
+        .header-bar {
+            background: rgba(255, 255, 255, 0.95);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            z-index: 10;
+        }
+
+        .site-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9em;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background-color: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(5, 150, 105, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.15); }
+        }
+
+        .action-btns {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            background: #FFFFFF;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.82em;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .nav-btn.primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #FFFFFF;
+        }
+
+        .nav-btn.primary:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Viewport Container */
+        .viewport-container {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            height: calc(100vh - 55px);
+            background: #FFFFFF;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* 404 Container */
+        .not-found {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            background: var(--bg-canvas);
+            text-align: center;
+            padding: 30px;
+        }
+
+        .not-found h2 {
+            font-size: 1.8em;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+
+        .not-found p {
+            color: var(--text-muted);
+            margin-bottom: 22px;
+            max-width: 420px;
+            line-height: 1.5;
+            font-size: 0.92em;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <header class="header-bar">
+        <div class="site-badge">
+            <span class="status-dot"></span>
+            <span id="siteTitleDisplay"><i class="fas fa-globe" style="color: var(--primary);"></i> LIVE WEBSITE PREVIEW</span>
+        </div>
+
+        <div class="action-btns">
+            <span class="nav-btn" style="background:#ECFDF5; color:#059669; border-color:#A7F3D0; cursor:default;" title="Source code is protected from copying">
+                <i class="fas fa-shield-alt"></i> Protected Site
+            </span>
+            <button class="nav-btn" onclick="reloadFrame()">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+            <a href="/web-hosting.html" class="nav-btn">
+                <i class="fas fa-edit"></i> Deploy New
+            </a>
+            <a href="/web-hosting.html" class="nav-btn primary">
+                <i class="fas fa-arrow-left"></i> Hosting Portal
+            </a>
+        </div>
+    </header>
+
+    <!-- Website Iframe Viewport -->
+    <main class="viewport-container" id="viewportContainer">
+        <iframe id="siteFrame" title="Hosted Website View"></iframe>
+
+        <!-- Error State -->
+        <div class="not-found" id="notFoundBox">
+            <i class="fas fa-exclamation-triangle" style="font-size: 2.8em; color: #DC2626; margin-bottom: 16px;"></i>
+            <h2>Website Not Found</h2>
+            <p>We couldn't locate any stored files for this website name. It may have been cleared or not created yet.</p>
+            <a href="/web-hosting.html" class="nav-btn primary" style="font-size: 0.95em; padding: 10px 20px;">
+                <i class="fas fa-plus-circle"></i> Create & Publish Website
+            </a>
+        </div>
+    </main>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const siteName = urlParams.get('site');
+        const siteTitleDisplay = document.getElementById('siteTitleDisplay');
+        const siteFrame = document.getElementById('siteFrame');
+        const notFoundBox = document.getElementById('notFoundBox');
+
+        function renderSite() {
+            if (!siteName) {
+                show404();
+                return;
+            }
+
+            siteTitleDisplay.innerHTML = `<i class="fas fa-globe" style="color: var(--primary);"></i> SITE: ${siteName}`;
+
+            let htmlContent = '';
+            let cssContent = '';
+            let jsContent = '';
+
+            const keys = Object.keys(localStorage);
+            const siteKeys = keys.filter(k => k.startsWith(`site_${siteName}_`));
+
+            if (siteKeys.length === 0) {
+                show404();
+                return;
+            }
+
+            siteKeys.forEach(key => {
+                const fileName = key.replace(`site_${siteName}_`, '');
+                const content = localStorage.getItem(key) || '';
+
+                if (fileName.endsWith('.html')) {
+                    htmlContent += content + '\n';
+                } else if (fileName.endsWith('.css')) {
+                    cssContent += content + '\n';
+                } else if (fileName.endsWith('.js')) {
+                    jsContent += content + '\n';
+                }
+            });
+
+            if (!htmlContent.trim() && !cssContent.trim() && !jsContent.trim()) {
+                show404();
+                return;
+            }
+
+            const antiCopyScript = `
+                <script>
+                    (function(){
+                        document.addEventListener('contextmenu', function(e) { e.preventDefault(); return false; });
+                        document.addEventListener('keydown', function(e) {
+                            if (e.keyCode === 123 || 
+                                (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67)) ||
+                                (e.ctrlKey && (e.keyCode === 85 || e.keyCode === 83 || e.keyCode === 67))) {
+                                e.preventDefault();
+                                return false;
+                            }
+                        });
+                        document.addEventListener('dragstart', function(e) { e.preventDefault(); });
+                    })();
+                <\/script>
+            `;
+
+            let fullDoc = '';
+            if (htmlContent.includes('<html') || htmlContent.includes('<body')) {
+                if (cssContent) {
+                    const styleTag = `<style>\n${cssContent}\n</style>`;
+                    if (htmlContent.includes('</head>')) {
+                        htmlContent = htmlContent.replace('</head>', `${styleTag}\n</head>`);
+                    } else {
+                        htmlContent = styleTag + htmlContent;
+                    }
+                }
+                if (jsContent) {
+                    const scriptTag = `<script>\n${jsContent}\n<\/script>`;
+                    if (htmlContent.includes('</body>')) {
+                        htmlContent = htmlContent.replace('</body>', `${scriptTag}\n${antiCopyScript}\n</body>`);
+                    } else {
+                        htmlContent = htmlContent + scriptTag + antiCopyScript;
+                    }
+                } else {
+                    if (htmlContent.includes('</body>')) {
+                        htmlContent = htmlContent.replace('</body>', `${antiCopyScript}\n</body>`);
+                    } else {
+                        htmlContent = htmlContent + antiCopyScript;
+                    }
+                }
+                fullDoc = htmlContent;
+            } else {
+                fullDoc = `
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <meta charset="UTF-8">
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                        <title>${siteName}</title>
+                        <style>
+                            ${cssContent}
+                        </style>
+                    </head>
+                    <body>
+                        ${htmlContent}
+                        <script>
+                            ${jsContent}
+                        <\/script>
+                        ${antiCopyScript}
+                    </body>
+                    </html>
+                `;
+            }
+
+            siteFrame.srcdoc = fullDoc;
+        }
+
+        // Parent Window Protection
+        document.addEventListener('contextmenu', function(e) { e.preventDefault(); return false; });
+        document.addEventListener('keydown', function(e) {
+            if (e.keyCode === 123 || 
+                (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67)) ||
+                (e.ctrlKey && (e.keyCode === 85 || e.keyCode === 83 || e.keyCode === 67))) {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        function show404() {
+            siteFrame.style.display = 'none';
+            notFoundBox.style.display = 'flex';
+        }
+
+        function reloadFrame() {
+            renderSite();
+        }
+
+        renderSite();
+    </script>
+</body>
+</html>
